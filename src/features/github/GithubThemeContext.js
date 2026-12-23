@@ -5,5 +5,7 @@ export const GithubThemeContext = createContext({
   setFlavor: () => {},
   size: 'medium',
   setSize: () => {},
+  variant: 'studio',
+  setVariant: () => {},
 });
 export const useGithubTheme = () => useContext(GithubThemeContext);

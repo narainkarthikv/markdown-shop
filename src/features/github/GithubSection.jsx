@@ -75,8 +75,10 @@ const sectionStyle = {
 const GithubSection = () => {
   const [flavor, setFlavor] = useState('cyberpunk');
   const [size, setSize] = useState('medium');
+  const [variant, setVariant] = useState('studio');
   return (
-    <GithubThemeContext.Provider value={{ flavor, setFlavor, size, setSize }}>
+    <GithubThemeContext.Provider
+      value={{ flavor, setFlavor, size, setSize, variant, setVariant }}>
       <GithubDataProvider>
         <GithubComponents />
       </GithubDataProvider>

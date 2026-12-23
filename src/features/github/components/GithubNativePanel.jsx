@@ -7,6 +7,7 @@ import SvgDownloadButton from '@/components/ui/SvgDownloadButton';
 import useGithub from '../useGithub';
 import { buildGithubSvg, githubSvgSizes } from '../utils/githubSvg';
 import { useGithubTheme } from '../GithubThemeContext';
+import SvgVariantToggle from './SvgVariantToggle';
 
 const descriptions = {
   stats:
@@ -34,10 +35,15 @@ const descriptions = {
 
 const GithubNativePanel = ({ kind, title }) => {
   const { data, loading, error, notice, userName, githubRequest } = useGithub();
-  const { flavor, size, setSize } = useGithubTheme();
+  const { flavor, size, setSize, variant: globalVariant } = useGithubTheme();
+  const [cardVariant, setCardVariant] = useState(globalVariant);
   const [contributors, setContributors] = useState([]);
   const [contributorError, setContributorError] = useState('');
   const [contributorsLoading, setContributorsLoading] = useState(false);
+
+  useEffect(() => {
+    setCardVariant(globalVariant);
+  }, [globalVariant]);
 
   useEffect(() => {
     if (kind !== 'contributors') return undefined;
@@ -66,12 +72,30 @@ const GithubNativePanel = ({ kind, title }) => {
   }, [kind, userName, githubRequest]);
 
   const svgMarkup = useMemo(
-    () => buildGithubSvg(kind, data, userName, contributors, flavor, size),
-    [kind, data, userName, contributors, flavor, size]
+    () =>
+      buildGithubSvg(
+        kind,
+        data,
+        userName,
+        contributors,
+        flavor,
+        size,
+        cardVariant
+      ),
+    [kind, data, userName, contributors, flavor, size, cardVariant]
   );
   const downloadFilename =
-    `${kind}-${userName || 'github-profile'}`.replace(/[^a-z0-9-]/gi, '-') +
-    '.svg';
+    `${kind}-${userName || 'github-profile'}-${cardVariant}`.replace(
+      /[^a-z0-9-]/gi,
+      '-'
+    ) + '.svg';
+  const variantToggle = (
+    <SvgVariantToggle
+      value={cardVariant}
+      onChange={setCardVariant}
+      label={`${title} style variant`}
+    />
+  );
   return (
     <CardContainer
       sx={{
@@ -88,7 +112,7 @@ const GithubNativePanel = ({ kind, title }) => {
         alignItems='center'
         justifyContent='space-between'
         spacing={1}
-        sx={{ mb: 1.5, minWidth: 0, flexWrap: 'wrap' }}>
+        sx={{ mb: 1, minWidth: 0, flexWrap: 'wrap' }}>
         <Typography variant='h6' sx={{ minWidth: 0 }}>
           {title}
         </Typography>
@@ -100,7 +124,8 @@ const GithubNativePanel = ({ kind, title }) => {
             downloadFilename={downloadFilename}
             svgSize={size}
             svgSizes={githubSvgSizes}
-            onSvgSizeChange={setSize}>
+            onSvgSizeChange={setSize}
+            previewControls={variantToggle}>
             <Box
               sx={{ lineHeight: 0 }}
               dangerouslySetInnerHTML={{ __html: svgMarkup }}
@@ -115,6 +140,7 @@ const GithubNativePanel = ({ kind, title }) => {
           />
         </Stack>
       </Stack>
+      <Box sx={{ mb: 1.5, minWidth: 0 }}>{variantToggle}</Box>
       {loading && (
         <Stack direction='row' spacing={1} alignItems='center' role='status'>
           <CircularProgress size={18} />
