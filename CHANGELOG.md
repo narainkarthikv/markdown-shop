@@ -5,6 +5,25 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.0] - 2026-12-23
+
+### Added
+
+- Added five selectable SVG UI variants (`Studio`, `Minimal`, `Terminal`, `Bento`, and `Brutal`) across all GitHub profile cards and the Profile Summary Banner.
+- Added `SvgVariantToggle` for per-card overrides, preview modal switching, and global default card style selection in GitHub Settings, with variant-suffixed download filenames.
+- Added optional allowlisted `?variant=`, `?theme=`, and `?size=` query parameters to `/api/github/[username]/[component]`.
+
+### Changed
+
+- Replaced the auto-traced `public/favicon.svg` bitmap with a compact vector `M↓` brand mark (~97% smaller) and modernized `public/og-image.svg` and `public/profile-banner.svg` to match Wisdom Fox design tokens.
+- Split GitHub SVG generation into shared helpers (`githubSvgShared.js`) and dedicated variant renderer modules (`Studio`, `Minimal`, `Terminal`, `Bento`, `Brutal`) with direct theme palettes and refreshed icons.
+
+### Fixed
+
+- Fixed the `observedStreaks` longest-streak calculation sign bug (`date - previous` instead of `previous - date`) and pluralized day/repo/event labels.
+- Scoped SVG `<defs>` IDs by variant, component kind, and theme flavor to eliminate DOM ID collisions when multiple SVGs render inline.
+- Removed `currentColor` usage from standalone SVG icon markup (`ICONS.issue`) for consistent rendering outside the app DOM.
+
 ## [1.6.0] - 2026-10-17
 
 ### Added
