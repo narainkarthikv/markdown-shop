@@ -1,10 +1,11 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Box, CircularProgress, Stack, Typography } from '@mui/material';
 import DualActionButton from './ui/DualActionButton.jsx';
 import ComponentPreview from './ui/ComponentPreview';
 import SvgDownloadButton from './ui/SvgDownloadButton';
 import useGithub from '@/features/github/useGithub';
 import { useGithubTheme } from '@/features/github/GithubThemeContext';
+import SvgVariantToggle from '@/features/github/components/SvgVariantToggle';
 import {
   buildGithubProfileBannerSvg,
   githubSvgSizes,
@@ -12,14 +13,30 @@ import {
 
 const SvgBanners = React.memo(() => {
   const { data, userName, loading, error, notice } = useGithub();
-  const { flavor, size, setSize } = useGithubTheme();
+  const { flavor, size, setSize, variant: globalVariant } = useGithubTheme();
+  const [cardVariant, setCardVariant] = useState(globalVariant);
+
+  useEffect(() => {
+    setCardVariant(globalVariant);
+  }, [globalVariant]);
+
   const svgMarkup = useMemo(
-    () => buildGithubProfileBannerSvg(data, userName, flavor, size),
-    [data, userName, flavor, size]
+    () =>
+      buildGithubProfileBannerSvg(data, userName, flavor, size, cardVariant),
+    [data, userName, flavor, size, cardVariant]
   );
   const filename =
-    `github-profile-${userName || 'summary'}`.replace(/[^a-z0-9-]/gi, '-') +
-    '.svg';
+    `github-profile-${userName || 'summary'}-${cardVariant}`.replace(
+      /[^a-z0-9-]/gi,
+      '-'
+    ) + '.svg';
+  const variantToggle = (
+    <SvgVariantToggle
+      value={cardVariant}
+      onChange={setCardVariant}
+      label='Profile summary banner style variant'
+    />
+  );
   const preview = (
     <Box
       sx={{
@@ -54,7 +71,7 @@ const SvgBanners = React.memo(() => {
         alignItems={{ xs: 'stretch', sm: 'center' }}
         justifyContent='space-between'
         spacing={2}
-        sx={{ mb: 2 }}>
+        sx={{ mb: 1.25 }}>
         <Box>
           <Typography id='profile-banner-title' variant='h6' fontWeight={700}>
             Profile summary banner
@@ -67,12 +84,13 @@ const SvgBanners = React.memo(() => {
           sx={{ flexShrink: 0, alignSelf: { xs: 'flex-start', sm: 'center' } }}>
           <ComponentPreview
             title='Profile summary banner'
-            description='A personalized banner built from the loaded GitHub profile: name, handle, bio, location or company, and public account counts. It follows the studio theme and size settings.'
+            description='A personalized banner built from the loaded GitHub profile: name, handle, bio, location or company, and public account counts. It follows the studio theme, size, and UI variant settings.'
             downloadContent={svgMarkup}
             downloadFilename={filename}
             svgSize={size}
             svgSizes={githubSvgSizes}
-            onSvgSizeChange={setSize}>
+            onSvgSizeChange={setSize}
+            previewControls={variantToggle}>
             {preview}
           </ComponentPreview>
           <SvgDownloadButton content={svgMarkup} filename={filename} />
@@ -84,6 +102,7 @@ const SvgBanners = React.memo(() => {
           />
         </Stack>
       </Stack>
+      <Box sx={{ mb: 1.75, minWidth: 0 }}>{variantToggle}</Box>
       {loading && (
         <Stack direction='row' spacing={1} alignItems='center' role='status'>
           <CircularProgress size={18} />

@@ -1,4 +1,9 @@
-import { buildGithubSvg } from '../../../src/features/github/utils/githubSvg.js';
+import {
+  buildGithubSvg,
+  githubSvgSizes,
+  githubSvgThemes,
+  githubSvgVariants,
+} from '../../../src/features/github/utils/githubSvg.js';
 
 const API = 'https://api.github.com';
 const ALLOWED_COMPONENTS = new Set([
@@ -99,11 +104,26 @@ export default async function handler(req, res) {
           )
         : Promise.resolve([]),
     ]);
+    const themeParam = String(req.query.theme || '').toLowerCase();
+    const sizeParam = String(req.query.size || '').toLowerCase();
+    const variantParam = String(req.query.variant || '').toLowerCase();
+    const flavor = githubSvgThemes.some((t) => t.id === themeParam)
+      ? themeParam
+      : 'cyberpunk';
+    const size = githubSvgSizes.some((s) => s.id === sizeParam)
+      ? sizeParam
+      : 'medium';
+    const variant = githubSvgVariants.some((v) => v.id === variantParam)
+      ? variantParam
+      : 'studio';
     const svg = buildGithubSvg(
       component,
       { profile, repos: repositories, events },
       username,
-      contributors
+      contributors,
+      flavor,
+      size,
+      variant
     );
     res.setHeader('Content-Type', 'image/svg+xml; charset=utf-8');
     res.setHeader(
