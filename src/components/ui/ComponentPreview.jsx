@@ -31,6 +31,7 @@ const ComponentPreview = ({
   svgSize,
   svgSizes,
   onSvgSizeChange,
+  previewControls,
 }) => {
   const [open, setOpen] = useState(false);
   const titleId = `component-preview-${title.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
@@ -118,21 +119,35 @@ const ComponentPreview = ({
               alignItems: 'start',
             }}>
             <Box sx={{ minWidth: 0 }}>
-              {selectedSvgSize && onSvgSizeChange && (
-                <FormControl size='small' sx={{ width: 190, mb: 1.5 }}>
-                  <InputLabel id={sizeLabelId}>SVG size</InputLabel>
-                  <Select
-                    labelId={sizeLabelId}
-                    value={svgSize}
-                    label='SVG size'
-                    onChange={(event) => onSvgSizeChange(event.target.value)}>
-                    {svgSizes.map((option) => (
-                      <MenuItem key={option.id} value={option.id}>
-                        {option.label}
-                      </MenuItem>
-                    ))}
-                  </Select>
-                </FormControl>
+              {((selectedSvgSize && onSvgSizeChange) || previewControls) && (
+                <Box
+                  sx={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    gap: 1.5,
+                    mb: 1.5,
+                  }}>
+                  {selectedSvgSize && onSvgSizeChange && (
+                    <FormControl size='small' sx={{ width: 190 }}>
+                      <InputLabel id={sizeLabelId}>SVG size</InputLabel>
+                      <Select
+                        labelId={sizeLabelId}
+                        value={svgSize}
+                        label='SVG size'
+                        onChange={(event) =>
+                          onSvgSizeChange(event.target.value)
+                        }>
+                        {svgSizes.map((option) => (
+                          <MenuItem key={option.id} value={option.id}>
+                            {option.label}
+                          </MenuItem>
+                        ))}
+                      </Select>
+                    </FormControl>
+                  )}
+                  {previewControls}
+                </Box>
               )}
               <Box
                 sx={{
@@ -208,6 +223,7 @@ ComponentPreview.propTypes = {
     })
   ),
   onSvgSizeChange: PropTypes.func,
+  previewControls: PropTypes.node,
 };
 
 export default ComponentPreview;

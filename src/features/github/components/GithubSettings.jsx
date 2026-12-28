@@ -30,6 +30,7 @@ import CardContainer from '@/components/ui/CardContainer';
 import useGithub from '../useGithub';
 import { useGithubTheme } from '../GithubThemeContext';
 import { githubSvgThemes } from '../utils/githubSvg';
+import SvgVariantToggle from './SvgVariantToggle';
 
 const themeAccents = {
   cyberpunk: '#ff4fd8',
@@ -49,7 +50,7 @@ const GithubSettings = () => {
     refresh,
     loading,
   } = useGithub();
-  const { flavor, setFlavor } = useGithubTheme();
+  const { flavor, setFlavor, variant, setVariant } = useGithubTheme();
   const [usernameEntry, setUsernameEntry] = useState(storedUserName || '');
   const [entry, setEntry] = useState('');
   const [remember, setRemember] = useState(false);
@@ -243,6 +244,24 @@ const GithubSettings = () => {
               {loading ? 'Updating…' : 'Update components'}
             </Button>
           </Box>
+          <Stack
+            direction={{ xs: 'column', sm: 'row' }}
+            alignItems={{ xs: 'flex-start', sm: 'center' }}
+            justifyContent='space-between'
+            spacing={1}
+            sx={{ mt: 1.25 }}>
+            <Typography
+              variant='caption'
+              color='text.secondary'
+              sx={{ fontWeight: 600 }}>
+              Default card UI (override any card individually)
+            </Typography>
+            <SvgVariantToggle
+              value={variant}
+              onChange={setVariant}
+              label='Default SVG UI variant for all cards'
+            />
+          </Stack>
           {(userName || remaining !== null) && (
             <Stack
               direction='row'
